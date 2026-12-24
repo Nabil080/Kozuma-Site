@@ -8,8 +8,8 @@ My personal site, where I show what I make under the name Kozuma: apps, websites
 
 ## What's on it
 
-- my projects, with Rewind's real story cards you can scroll or drag with the mouse
-- my journey, from my first week of code to now, built from a small list in `js/journey.js`
+- my games and apps, with Wheatfall first, and a few words about me
+- my journey on its own page, from my first week of code to now, built from a small list in `js/journey.js`
 - a contact section, a legal notice and a privacy page
 - English and French, and a light / dark theme, both remembered in the browser
 
@@ -37,9 +37,10 @@ python -m http.server
 then open http://localhost:8000. `_headers` and `_redirects` only apply on Cloudflare.
 
 - `index.html`: the homepage
+- `journey/`: the journey page
 - `legal/`, `privacy/`, `404.html`: the other pages
 - `css/style.css`: one stylesheet for every page
 - `js/site.js`: the theme button and the EN / FR switch, on every page
-- `js/home.js`: the homepage's journey list, timeline chevron and draggable Rewind cards
-- `js/journey.js`: the entries of the journey section, the fields are explained at the top
+- `js/timeline.js`: the journey page's list and timeline chevron
+- `js/journey.js`: the entries of the journey page, the fields are explained at the top
 - `fonts/`, `img/`: self-hosted IBM Plex and the images

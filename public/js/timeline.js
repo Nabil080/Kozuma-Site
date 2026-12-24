@@ -1,5 +1,5 @@
-// Homepage only: the journey list, the chevron on the timeline, the Rewind cards
-// and the fade-in of sections. Loaded before site.js, which sets the language.
+// Journey page only: the list built from js/journey.js, the chevron on the timeline
+// and the fade-in of the entries. Loaded before site.js, which sets the language.
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -16,33 +16,14 @@ function langSpan(lang, text) {
   return span;
 }
 
-// Title and description follow the language, so do the Rewind cards.
-const pageTitles = {
-  fr: 'Nabil Bellila, développeur indépendant · Kozuma',
-  en: 'Nabil Bellila, independent developer · Kozuma',
-};
-const pageDescriptions = {
-  fr: 'Nabil Bellila est développeur indépendant, en France. Sous le nom de Kozuma, il fabrique des applis, des sites, des outils et des jeux vidéo, avec le cœur.',
-  en: 'Nabil Bellila is an independent developer in France. Under the name Kozuma, he makes apps, websites, tools and video games, with care.',
-};
-
-document.addEventListener('kozuma:lang', (event) => {
-  const lang = event.detail;
-  document.title = pageTitles[lang];
-  document.querySelector('meta[name="description"]').content = pageDescriptions[lang];
-  for (const img of document.querySelectorAll('img[data-card]')) {
-    img.src = '/img/rewind/' + (lang === 'fr' ? 'fr/' : '') + img.dataset.card + '.webp';
-  }
-});
-
-// Journey, built from js/journey.js. If that file fails to load, the section stays hidden.
+// Journey entries
 
 function isValidEntry(entry) {
   return entry && (entry.fr || entry.title) && (entry.inProgress || !isNaN(new Date(entry.date + 'T12:00:00')));
 }
 
 function newestFirst(entries) {
-  const sortKey = (entry) => (entry.inProgress ? '9999' : entry.date);
+  const sortKey = (entry) => (entry.paused ? '9998' : entry.inProgress ? '9999' : entry.date);
   return entries.sort((a, b) => (sortKey(a) < sortKey(b) ? -1 : sortKey(a) > sortKey(b) ? 1 : 0)).reverse();
 }
 
@@ -57,7 +38,12 @@ function formatDate(entry, locale) {
 function entryDate(entry) {
   if (entry.inProgress) {
     const status = createElement('span', 'journey-status');
-    status.append(langSpan('fr', 'En cours'), langSpan('en', 'In progress'));
+    if (entry.paused) {
+      status.classList.add('paused');
+      status.append(langSpan('fr', 'En pause'), langSpan('en', 'On pause'));
+    } else {
+      status.append(langSpan('fr', 'En cours'), langSpan('en', 'In progress'));
+    }
     return status;
   }
   const time = createElement('time');
@@ -140,7 +126,6 @@ function renderJourney() {
     item.append(entryDate(entry), body);
     list.append(item);
   });
-  document.getElementById('journey').hidden = !list.children.length;
 
   // Collapsed entries wait behind a "Show more" button
   const collapsed = Array.from(list.querySelectorAll('[data-collapsed]'));
@@ -151,6 +136,7 @@ function renderJourney() {
   for (const item of collapsed) item.hidden = true;
   more.addEventListener('click', () => {
     for (const item of collapsed) item.hidden = false;
+    stops = Array.from(list.children);
     more.remove();
     const first = collapsed[0].querySelector('.journey-toggle, a');
     if (first) first.focus({ preventScroll: true });
@@ -164,7 +150,7 @@ function renderJourney() {
 
 const timeline = document.getElementById('timeline');
 const chevron = document.getElementById('chevron');
-const stops = Array.from(timeline.querySelectorAll('[data-stop]'));
+let stops = [];
 let chevronY = 0;
 let chevronSpeed = 0;
 let chevronTarget = 0;
@@ -176,6 +162,7 @@ function moveChevron(y) {
 }
 
 function updateChevronTarget() {
+  if (!stops.length) return;
   const readingLine = innerHeight * 0.42;
   const timelineTop = timeline.getBoundingClientRect().top + scrollY;
   let current = stops[0];
@@ -216,59 +203,14 @@ function animateChevron(now) {
   requestAnimationFrame(animateChevron);
 }
 
-// Rewind cards: drag with the mouse, with a bit of momentum. Touch uses native scrolling.
-
-const cards = document.getElementById('cards');
-let dragging = false;
-let dragStartX = 0;
-let dragStartScroll = 0;
-let lastPointerX = 0;
-let dragSpeed = 0;
-let glideFrame = 0;
-
-cards.addEventListener('pointerdown', (event) => {
-  if (event.pointerType !== 'mouse') return;
-  dragging = true;
-  dragStartX = lastPointerX = event.clientX;
-  dragStartScroll = cards.scrollLeft;
-  dragSpeed = 0;
-  cancelAnimationFrame(glideFrame);
-  cards.classList.add('dragging');
-  cards.setPointerCapture(event.pointerId);
-});
-
-cards.addEventListener('pointermove', (event) => {
-  if (!dragging) return;
-  dragSpeed = event.clientX - lastPointerX;
-  lastPointerX = event.clientX;
-  cards.scrollLeft = dragStartScroll - (event.clientX - dragStartX);
-});
-
-function endDrag() {
-  if (!dragging) return;
-  dragging = false;
-  const glide = () => {
-    if (Math.abs(dragSpeed) < 0.4 || reducedMotion) {
-      cards.classList.remove('dragging');
-      return;
-    }
-    cards.scrollLeft -= dragSpeed;
-    dragSpeed *= 0.94;
-    glideFrame = requestAnimationFrame(glide);
-  };
-  glide();
-}
-
-cards.addEventListener('pointerup', endDrag);
-cards.addEventListener('pointercancel', endDrag);
-
 renderJourney();
+stops = Array.from(timeline.querySelectorAll('.journey-list > li:not([hidden])'));
 
 addEventListener('scroll', updateChevronTarget, { passive: true });
 addEventListener('resize', updateChevronTarget);
 updateChevronTarget();
 
-// Sections fade in the first time they scroll into view
+// Entries fade in the first time they scroll into view
 const revealObserver = new IntersectionObserver((entries) => {
   for (const entry of entries) {
     if (entry.isIntersecting) {

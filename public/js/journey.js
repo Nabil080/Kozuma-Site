@@ -1,8 +1,9 @@
-// Entries of the journey section on the homepage, sorted newest first by home.js.
+// Entries of the journey page, sorted newest first by timeline.js.
 //
 //   date        YYYY-MM-DD
 //   end         optional end date, for things that lasted several days
 //   inProgress  true instead of a date for a project still in progress (shown first)
+//   paused      true, with inProgress, for a project on hold
 //   title       short title, titleEn for the English one if it differs
 //   fr, en      description (falls back to fr when en is missing)
 //   link        optional link to the site or the repo
@@ -272,6 +273,7 @@ const JOURNEY = [
   },
   {
     inProgress: true,
+    paused: true,
     title: "TierLore",
     fr: "Des tier lists d'anime qui ne spoilent rien.",
     en: "Anime tier lists that spoil nothing.",
@@ -314,5 +316,6 @@ const JOURNEY = [
     title: "Wheatfall",
     fr: "Un jeu vidéo, à venir sur Steam.",
     en: "A video game, coming to Steam.",
+    link: "https://wheatfall.kozuma.studio/",
   },
 ];

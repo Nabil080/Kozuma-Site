@@ -32,7 +32,14 @@ function setLang(lang) {
   for (const el of document.querySelectorAll('[data-label-en]')) {
     el.setAttribute('aria-label', lang === 'fr' ? el.dataset.labelFr : el.dataset.labelEn);
   }
-  document.dispatchEvent(new CustomEvent('kozuma:lang', { detail: lang }));
+  // Only the pages that carry a translated title and description
+  const title = document.querySelector('title[data-en]');
+  const description = document.querySelector('meta[name="description"][data-en]');
+  if (title) document.title = title.dataset[lang];
+  if (description) description.content = description.dataset[lang];
+  for (const img of document.querySelectorAll('img[data-card]')) {
+    img.src = '/img/rewind/' + (lang === 'fr' ? 'fr/' : '') + img.dataset.card + '.webp';
+  }
 }
 
 let savedLang = null;
