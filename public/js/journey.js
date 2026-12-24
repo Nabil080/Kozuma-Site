@@ -54,13 +54,11 @@ const JOURNEY = [
         date: "2023-04-21",
         fr: "Le moteur d'un blog, à partir d'un simple gabarit statique.",
         en: "The engine of a blog, built from a plain static template.",
-        link: "https://github.com/Nabil080/Blog-backend",
       },
       {
         date: "2023-04-28",
         fr: "En groupe : un site pour l'école, resté inachevé faute de temps.",
         en: "As a group: a website for the school, left unfinished for lack of time.",
-        link: "https://github.com/Nabil080/simplon-charleville",
       },
       {
         date: "2023-06-13",
@@ -71,7 +69,6 @@ const JOURNEY = [
         date: "2023-06-14",
         fr: "Un prototype qui affiche les publications d'une page Facebook sur un site.",
         en: "A prototype that shows a Facebook page's posts on a website.",
-        link: "https://github.com/Nabil080/FbPageViewer",
       },
       {
         date: "2023-07-18",
@@ -82,7 +79,6 @@ const JOURNEY = [
         date: "2023-11-21",
         fr: "En stage : une application de gestion de camping, personnalisable.",
         en: "On an internship: a customizable campsite management app.",
-        link: "https://github.com/Nabil080/applicamping",
       },
     ],
   },
